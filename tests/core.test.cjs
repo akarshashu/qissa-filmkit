@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {parseTime,formatTime,parseSrt,makeSrt,csv,budget}=require('../dist/core.js');
+assert.equal(parseTime('01:02:03,004'),3723004);
+assert.equal(formatTime(3723004),'01:02:03,004');
+assert.throws(()=>parseTime('00:99:00,000'));
+const original='1\r\n00:00:01,000 --> 00:00:03,000\r\nKya haal hai?\r\n\r\n2\r\n00:00:03,000 --> 00:00:05,500\r\nसब ठीक है।';
+assert.deepEqual(parseSrt(makeSrt(parseSrt(original))),parseSrt(original));
+assert.throws(()=>parseSrt('1\n00:00:03,000 --> 00:00:01,000\nHello'));
+assert.throws(()=>makeSrt([{start:'invalid',end:'00:00:01,000',text:'test'}]));
+assert.deepEqual(budget([{estimated:'100',actual:50},{estimated:50,actual:'75.50'}]),{planned:150,actual:125.5});
+assert.equal(csv([{name:'a,b "c"'}],[{key:'name',label:'Name'}]),'"Name"\r\n"a,b ""c"""');
+assert.equal(csv([{name:'=1+1'}],[{key:'name',label:'Name'}]),'"Name"\r\n"\'=1+1"');
+console.log('All core tests passed.');
